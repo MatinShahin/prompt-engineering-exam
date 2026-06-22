@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prompt Engineering · Final Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500;1,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0a1729;--panel:#0f2238;--card:#10243c;--card-hi:#15314f;
+    --line:#1e3a5c;--line-soft:#16304d;
+    --cyan:#26d3ec;--cyan-dim:#1aa9c0;--cyan-ghost:rgba(38,211,236,.10);
+    --ink:#eef5fc;--ink-2:#c2d2e4;--mut:#8ea6c0;--mut-2:#647d99;
+    --green:#34d399;--red:#f26075;--amber:#e8763a;
+    --q-bg:linear-gradient(180deg,#0e2138,#0b1a2e);
+    --soft-bg:#0a1a2d;--soft-hover:#0c2138;--field-bg:#091828;--chatbar-bg:#0b1d31;
+    --orbit:rgba(38,211,236,.12);--orbit-2:rgba(38,211,236,.07);
+    --serif:"Playfair Display",Georgia,serif;
+    --sans:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+    --maxw:980px;
+  }
+  body.light{
+    --bg:#eaf1f8;--panel:#fff;--card:#fff;--card-hi:#eef5fb;
+    --line:#cfdcea;--line-soft:#e1e9f2;
+    --cyan:#0c8fa6;--cyan-dim:#0a7385;--cyan-ghost:rgba(12,143,166,.13);
+    --ink:#102338;--ink-2:#34506e;--mut:#56708c;--mut-2:#8398ae;
+    --green:#0e9b6c;--red:#d24257;--amber:#cf6320;
+    --q-bg:linear-gradient(180deg,#fff,#f6fafd);
+    --soft-bg:#f3f8fc;--soft-hover:#e9f3fb;--field-bg:#f7fafd;--chatbar-bg:#eef5fb;
+    --orbit:rgba(12,143,166,.16);--orbit-2:rgba(12,143,166,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(1100px 600px at 88% -8%,var(--cyan-ghost),transparent 60%),radial-gradient(900px 700px at -10% 110%,var(--cyan-ghost),transparent 55%),var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;transition:background-color .25s,color .25s}
+  a{color:var(--cyan)}
+  .orbit{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .orbit::before{content:"";position:absolute;right:-220px;top:-220px;width:620px;height:620px;border-radius:50%;border:1px solid var(--orbit)}
+  .orbit::after{content:"";position:absolute;left:-260px;bottom:-260px;width:560px;height:560px;border-radius:50%;border:1px solid var(--orbit-2)}
+  .wrap{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:34px 26px 90px}
+  .topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:11px 16px;margin-bottom:30px;border:1px solid var(--line);border-radius:14px;background:var(--q-bg)}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:600}
+  .brain{width:26px;height:26px;flex:none}
+  .brand small{display:block;font:500 10px/1 var(--mono);letter-spacing:.34em;color:var(--mut-2);margin-top:3px}
+  .spacer{flex:1}
+  .timer{font:600 15px/1 var(--mono);letter-spacing:.06em;color:var(--ink);background:var(--soft-bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:9px;cursor:pointer}
+  .timer .rec{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 rgba(232,118,58,.6);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,118,58,.55)}70%{box-shadow:0 0 0 7px rgba(232,118,58,0)}100%{box-shadow:0 0 0 0 rgba(232,118,58,0)}}
+  .btn{font:600 12.5px/1 var(--sans);color:var(--ink-2);cursor:pointer;background:var(--soft-bg);border:1px solid var(--line);border-radius:10px;padding:9px 13px;transition:.16s}
+  .btn:hover{border-color:var(--cyan-dim);color:var(--ink)}
+  .btn:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .btn-key[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:#06212b}
+  .eyebrow{font:600 12px/1 var(--mono);letter-spacing:.36em;color:var(--cyan);text-transform:uppercase}
+  h1{font-family:var(--serif);font-weight:800;line-height:1.02;letter-spacing:-.01em;font-size:clamp(40px,7vw,68px);margin:16px 0 0}
+  h1 .em{color:var(--cyan);font-style:italic}
+  .caret{display:inline-block;width:.5ch;height:.92em;background:var(--cyan);margin-left:.12em;transform:translateY(.10em);animation:blink 1.05s step-end infinite}
+  @keyframes blink{50%{opacity:0}}
+  .lede{color:var(--mut);font-size:18px;max-width:60ch;margin:16px 0 0}
+  .meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:26px}
+  .field{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .field label{display:block;font:600 10px/1 var(--mono);letter-spacing:.22em;color:var(--mut-2);text-transform:uppercase;margin-bottom:8px}
+  .field input{width:100%;background:transparent;border:none;color:var(--ink);font:500 16px/1.3 var(--sans);border-bottom:1px solid var(--line-soft);padding:2px 0 6px}
+  .field input:focus{outline:none;border-bottom-color:var(--cyan)}
+  .scorebar{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;margin-top:18px;padding:14px 18px;border:1px dashed var(--line);border-radius:12px;background:var(--cyan-ghost)}
+  .scorebar span{font:500 13.5px/1 var(--sans);color:var(--mut)}
+  .scorebar b{color:var(--ink);font-weight:600}
+  .scorebar .pill{font:600 11px/1 var(--mono);letter-spacing:.12em;color:var(--cyan);border:1px solid var(--cyan-dim);border-radius:999px;padding:6px 11px}
+  .rules{margin:18px 0 0;padding:16px 18px;border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:0 12px 12px 0;background:var(--cyan-ghost)}
+  .rules h4{margin:0 0 8px;font:600 11px/1 var(--mono);letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+  .rules ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:14.5px}
+  .rules li{margin:5px 0}
+  section{margin-top:46px}
+  .sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:24px}
+  .sec-tag{font:600 12px/1 var(--mono);letter-spacing:.06em;color:var(--cyan)}
+  .sec-tag::before{content:"> ";color:var(--cyan-dim)}
+  .sec-title{font-family:var(--serif);font-weight:700;font-size:clamp(25px,4vw,33px);margin:0;line-height:1.05}
+  .sec-pts{margin-left:auto;font:600 12px/1 var(--mono);letter-spacing:.1em;color:var(--mut-2)}
+  .q{background:var(--q-bg);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px}
+  .q-top{display:flex;gap:14px;align-items:flex-start}
+  .qno{flex:none;font-family:var(--serif);font-weight:800;font-style:italic;font-size:30px;color:var(--cyan);line-height:1;min-width:46px}
+  .q-body{flex:1}
+  .q-stem{font-size:16.5px;color:var(--ink);margin:2px 0 0;font-weight:500}
+  .q-stem .mono{font-family:var(--mono);font-size:.92em;color:var(--cyan)}
+  .q-pts{font:600 11px/1 var(--mono);letter-spacing:.1em;color:var(--mut-2);white-space:nowrap;padding-top:6px}
+  .opts{display:grid;gap:9px;margin-top:16px}
+  .opt{position:relative;display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:11px;padding:12px 14px;cursor:pointer;transition:.14s;background:var(--soft-bg)}
+  .opt:hover{border-color:var(--cyan-dim);background:var(--soft-hover)}
+  .opt input{position:absolute;opacity:0;width:0;height:0}
+  .opt .mk{flex:none;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line);display:grid;place-items:center;font:600 12px/1 var(--mono);color:var(--mut);transition:.14s}
+  .opt .ot{font-size:15px;color:var(--ink-2)}
+  .opt input:checked ~ .mk{background:var(--cyan);border-color:var(--cyan);color:#06212b}
+  .opt input:checked ~ .ot{color:var(--ink)}
+  .opt input:focus-visible ~ .mk{outline:2px solid var(--cyan);outline-offset:2px}
+  .key{display:none;margin-top:14px;border-top:1px dashed var(--line);padding-top:13px}
+  body.show-key .key{display:block}
+  .key-line{font:500 13.5px/1.5 var(--sans);color:var(--green)}
+  .key-line b{font-family:var(--mono);font-weight:600}
+  body.show-key .opt.correct{border-color:var(--green);background:rgba(52,211,153,.10)}
+  body.show-key .opt.correct .mk{background:var(--green);border-color:var(--green);color:#04231a}
+  .rubric{display:none;margin-top:16px;border:1px solid rgba(52,211,153,.4);border-radius:11px;padding:13px 15px;background:rgba(52,211,153,.07)}
+  body.show-key .rubric{display:block}
+  .rubric h5{margin:0 0 8px;font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--green);text-transform:uppercase}
+  .rubric ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:13.5px}
+  .rubric li{margin:4px 0}
+  .answer{margin-top:16px}
+  .answer textarea{width:100%;min-height:150px;resize:vertical;background:var(--field-bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 15px;font:400 15px/1.65 var(--sans)}
+  .answer textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-ghost)}
+  .answer textarea::placeholder{color:var(--mut-2)}
+  .ameta{display:flex;justify-content:space-between;align-items:center;margin-top:7px;font:500 12px/1 var(--mono);color:var(--mut-2)}
+  .ameta .wc b{color:var(--mut)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+  .chip{font:500 11.5px/1 var(--mono);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:var(--soft-bg)}
+  .composer{margin-top:16px;display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
+  .chatbox{background:var(--field-bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .chatbox .bar{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--line-soft);background:var(--chatbar-bg)}
+  .dot{width:9px;height:9px;border-radius:50%}
+  .dot.r{background:#ff6057}.dot.y{background:#ffbe2f}.dot.g{background:#28c840}
+  .chatbox .bar span{margin-left:6px;font:500 11px/1 var(--mono);color:var(--mut-2);letter-spacing:.08em}
+  .chatbox textarea{width:100%;min-height:260px;resize:vertical;background:transparent;color:var(--ink);border:none;padding:15px 16px;font:400 14.5px/1.65 var(--mono)}
+  .chatbox textarea:focus{outline:none}
+  .chatbox textarea::placeholder{color:var(--mut-2)}
+  .chatbox .send{display:flex;justify-content:space-between;align-items:center;padding:10px 13px;border-top:1px solid var(--line-soft)}
+  .chatbox .send em{font:500 11px/1.4 var(--mono);color:var(--mut-2);font-style:normal}
+  .chatbox .send .ic{width:30px;height:30px;border-radius:9px;background:var(--cyan);display:grid;place-items:center;color:#06212b;font-weight:700}
+  .side{align-self:start}
+  .side h4{margin:0 0 11px;font:600 10px/1 var(--mono);letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+  .ck{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft);cursor:pointer}
+  .ck:last-child{border-bottom:none}
+  .ck input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;border:1.5px solid var(--line);border-radius:6px;background:var(--soft-bg);cursor:pointer;display:grid;place-items:center;transition:.14s}
+  .ck input:checked{background:var(--cyan);border-color:var(--cyan)}
+  .ck input:checked::after{content:"\2713";color:#06212b;font:700 12px/1 var(--sans)}
+  .ck input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+  .ck .t{font-size:13.5px;color:var(--ink-2)}
+  .ck .t b{display:block;color:var(--ink);font-weight:600;font-size:13.5px}
+  .ck .t span{color:var(--mut-2);font-size:12px}
+  .deliv{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .deliv .field-lg{background:var(--field-bg);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .deliv .field-lg.full{grid-column:1/-1}
+  .deliv label{display:block;font:600 10px/1 var(--mono);letter-spacing:.18em;color:var(--mut-2);text-transform:uppercase;margin-bottom:9px}
+  .deliv label .star{color:var(--amber)}
+  .deliv input,.deliv textarea{width:100%;background:transparent;border:none;color:var(--ink);font:400 15px/1.5 var(--sans);resize:vertical}
+  .deliv input{border-bottom:1px solid var(--line-soft);padding-bottom:6px}
+  .deliv textarea{min-height:88px}
+  .deliv input:focus,.deliv textarea:focus{outline:none;border-bottom-color:var(--cyan)}
+  .deliv input::placeholder,.deliv textarea::placeholder{color:var(--mut-2)}
+  .steps{margin-top:15px;border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--cyan-ghost)}
+  .steps ol{margin:0;padding-left:20px;color:var(--ink-2);font-size:14px}
+  .steps li{margin:6px 0}
+  .steps li b{color:var(--ink)}
+  .foot{margin-top:54px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+  .foot .tag{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--mut)}
+  .foot .tag b{color:var(--cyan);font-style:normal;font-weight:700}
+  .foot small{font:500 11px/1 var(--mono);letter-spacing:.22em;color:var(--mut-2)}
+  .result,.grade{margin-top:30px;border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:0 14px 14px 0;background:var(--cyan-ghost);padding:18px 20px}
+  .result h4,.grade h4{margin:0 0 12px;font:600 11px/1 var(--mono);letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+  .result p{margin:4px 0}
+  .result .big{font-family:var(--serif);font-size:34px;font-weight:800;color:var(--ink)}
+  .result .rnote{color:var(--mut);font-size:13.5px;margin-top:8px}
+  .grow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line-soft);font:500 14px/1.4 var(--sans);color:var(--ink-2)}
+  .grow b{font-family:var(--mono);color:var(--ink)}
+  .grow input{width:80px;background:var(--soft-bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:600 14px var(--mono);padding:7px 8px;text-align:center}
+  .grow input:focus{outline:none;border-color:var(--cyan)}
+  .gtotal{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;font:600 14px var(--mono);color:var(--mut)}
+  .gtotal b{font-family:var(--serif);font-size:28px;color:var(--cyan);font-weight:800}
+  @media (max-width:760px){.meta{grid-template-columns:1fr}.composer{grid-template-columns:1fr}.deliv{grid-template-columns:1fr}.q-top{flex-wrap:wrap}}
+  @media (prefers-reduced-motion:reduce){.caret,.timer .rec{animation:none}}
+  @media print{body{background:#fff;color:#000}.orbit,.topbar,.chips,.send .ic{display:none}.q,.field,.rules,.chatbox,.deliv .field-lg,.steps{break-inside:avoid;border-color:#ccc}textarea,input{color:#000}}
+</style>
+</head>
+<body class="show-key">
+<div class="orbit" aria-hidden="true"></div>
+<div class="wrap">
+<div class="topbar"><div class="brand"><svg class="brain" viewBox="0 0 32 32" fill="var(--cyan)" aria-hidden="true"><path d="M14 4c-2.2 0-4 1.6-4 3.6-1.8.2-3.2 1.6-3.2 3.4 0 .5.1 1 .3 1.4C5.7 13.2 5 14.4 5 15.8c0 1.3.7 2.5 1.8 3.2-.1.4-.2.8-.2 1.2 0 1.9 1.6 3.4 3.6 3.4.3 1.8 1.9 3.2 3.8 3.2.7 0 1.4-.2 2-.6V4.6c-.6-.4-1.3-.6-2-.6zM18 4c-.7 0-1.4.2-2 .6v22c.6.4 1.3.6 2 .6 1.9 0 3.5-1.4 3.8-3.2 2 0 3.6-1.5 3.6-3.4 0-.4-.1-.8-.2-1.2 1.1-.7 1.8-1.9 1.8-3.2 0-1.4-.7-2.6-1.9-3.4.2-.4.3-.9.3-1.4 0-1.8-1.4-3.2-3.2-3.4C22 5.6 20.2 4 18 4z"/></svg><div>Prompt Engineering<small>SEPAS · DRILL AI</small></div></div><div class="spacer"></div><div class="timer" id="timer" title="Click to start or pause"><span class="rec"></span><span id="clock">60:00</span></div><button class="btn" id="themeBtn">Light mode</button><button class="btn" id="exportBtn">Export answers</button><button class="btn" id="printBtn">Print</button><button class="btn" id="finishBtn">Finish &amp; score</button><button class="btn btn-key" id="keyBtn" aria-pressed="true">Hide answers</button></div>
+<header><div class="eyebrow">Final Assessment</div><h1>Prompt <span class="em">Engineering</span><span class="caret" aria-hidden="true"></span></h1><p class="lede">Prove you can assemble a strong prompt on purpose: name the parts, pick the right technique, and ship it through the right tool. Read each question fully before you answer.</p><div class="meta"><div class="field"><label for="cn">Candidate name</label><input id="cn" type="text" autocomplete="off" placeholder="Your full name" /></div><div class="field"><label for="cd">Department</label><input id="cd" type="text" autocomplete="off" placeholder="Team / role" /></div><div class="field"><label for="ct">Date</label><input id="ct" type="text" autocomplete="off" placeholder="DD / MM / YYYY" /></div></div><div class="scorebar"><span class="pill">100 POINTS</span><span><b>Section A</b> · Multiple choice · 30</span><span><b>Section B</b> · Descriptive · 30</span><span><b>Section C</b> · Implementation · 40</span><span><b>Time</b> · 60 minutes</span></div><div class="rules"><h4>Before you begin</h4><ul><li>Answer Sections A and B directly on this page. Section C is practical: you build real artifacts and then submit the links.</li><li>For the prompt you write in Section C, you may use any chatbot (ChatGPT, Gemini, or Claude). Your prompt is graded on its structure, not on the model's reply.</li><li>Remember the rule from the course: AI drafts, you decide. Never paste confidential data into public tools.</li></ul></div></header>
+<section id="secA"><div class="sec-head"><span class="sec-tag">SECTION_A</span><h2 class="sec-title">Multiple choice</h2><span class="sec-pts">10 × 3 pts · 30 total</span></div><div class="q"><div class="q-top"><div class="qno">01</div><div class="q-body"><p class="q-stem">In a prompt, the <em>Role</em> tells the AI:</p><div class="opts" data-correct="B"><label class="opt"><input type="radio" name="q1" value="A"><span class="mk">A</span><span class="ot">How long the answer should be</span></label><label class="opt"><input type="radio" name="q1" value="B"><span class="mk">B</span><span class="ot">Who it should act as (which expert)</span></label><label class="opt"><input type="radio" name="q1" value="C"><span class="mk">C</span><span class="ot">Which language to use</span></label><label class="opt"><input type="radio" name="q1" value="D"><span class="mk">D</span><span class="ot">When to reply</span></label></div><div class="key"><p class="key-line">Answer: <b>B.</b> The role sets which expert the model should be.</p></div></div><div class="q-pts">3 pts</div></div></div><div class="q"><div class="q-top"><div class="qno">02</div><div class="q-body"><p class="q-stem">Which part of a prompt sets the voice and style, for example “professional” or “friendly”?</p><div class="opts" data-correct="B"><label class="opt"><input type="radio" name="q2" value="A"><span class="mk">A</span><span class="ot">Format</span></label><label class="opt"><input type="radio" name="q2" value="B"><span class="mk">B</span><span class="ot">Tone</span></label><label class="opt"><input type="radio" name="q2" value="C"><span class="mk">C</span><span class="ot">Task</span></label><label class="opt"><input type="radio" name="q2" value="D"><span class="mk">D</span><span class="ot">Constraints</span></label></div><div class="key"><p class="key-line">Answer: <b>B.</b> Tone sets the voice and personality of the writing.</p></div></div><div class="q-pts">3 pts</div></div></div><div class="q"><div class="q-top"><div class="qno">03</div><div class="q-body"><p class="q-stem"><em>Few-shot</em> prompting means you give the AI:</p><div class="opts" data-correct="C"><label class="opt"><input type="radio" name="q3" value="A"><span class="mk">A</span><span class="ot">No examples</span></label><label class="opt"><input type="radio" name="q3" value="B"><span class="mk">B</span><span class="ot">Exactly one example</span></label><label class="opt"><input type="radio" name="q3" value="C"><span class="mk">C</span><span class="ot">A few examples (about 2 to 4)</span></label><label class="opt"><input type="radio" name="q3" value="D"><span class="mk">D</span><span class="ot">A very long essay</span></label></div><div class="key"><p class="key-line">Answer: <b>C.</b> A few examples let the model lock onto the pattern.</p></div></div><div class="q-pts">3 pts</div></div></div><div class="q"><div class="q-top"><div class="qno">04</div><div class="q-body"><p class="q-stem"><em>Zero-shot</em> prompting means:</p><div class="opts" data-correct="B"><label class="opt"><input type="radio" name="q4" value="A"><span class="mk">A</span><span class="ot">You give several examples</span></label><label class="opt"><input type="radio" name="q4" value="B"><span class="mk">B</span><span class="ot">You just ask, with no examples</span></label><label class="opt"><input type="radio" name="q4" value="C"><span class="mk">C</span><span class="ot">You give exactly one example</span></label><label class="opt"><input type="radio" name="q4" value="D"><span class="mk">D</span><span class="ot">You ask the AI to review itself</span></label></div><div class="key"><p class="key-line">Answer: <b>B.</b> No examples, just the ask. Best for quick, common tasks.</p></div></div><div class="q-pts">3 pts</div></div></div><div class="q"><div class="q-top"><div class="qno">05</div><div class="q-body"><p class="q-stem"><em>Chain-of-Thought</em> asks the AI to:</p><div class="opts" data-correct="B"><label class="opt"><input type="radio" name="q5" value="A"><span class="mk">A</span><span class="ot">Answer in a single word</span></label><label class="opt"><input type="radio" name="q5" value="B"><span class="mk">B</span><span class="ot">Show its reasoning step by step</span></label><label class="opt"><input type="radio" name="q5" value="C"><span class="mk">C</span><span class="ot">Generate an image</span></label><label class="opt"><input type="radio" name="q5" value="D"><span class="mk">D</span><span class="ot">Reply faster</span></label></div><div class="key"><p class="key-line">Answer: <b>B.</b> It works through the problem in steps so you can check the logic.</p></div></div><div class="q-pts">3 pts</div></div></div><div class="q"><div class="q-top"><div class="qno">06</div><div class="q-body"><p class="q-stem"><em>Self-Reflection</em> means the AI:</p><div class="opts" data-correct="B"><label class="opt"><input type="radio" name="q6" value="A"><span class="mk">A</span><span class="ot">Deletes its first answer</span></label><label class="opt"><input type="radio" name="q6" value="B"><span class="mk">B</span><span class="ot">Checks its own draft and gives an improved version</span></label><label class="opt"><input type="radio" name="q6" value="C"><span class="mk">C</span><span class="ot">Searches the web for sources</span></label><label class="opt"><input type="radio" name="q6" value="D"><span class="mk">D</span><span class="ot">Asks you to pay</span></label></div><div class="key"><p class="key-line">Answer: <b>B.</b> Draft, then review against your criteria and revise.</p></div></div><div class="q-pts">3 pts</div></div></div><div class="q"><div class="q-top"><div class="qno">07</div><div class="q-body"><p class="q-stem">Which tool is best known for <em>generating images</em>?</p><div class="opts" data-correct="A"><label class="opt"><input type="radio" name="q7" value="A"><span class="mk">A</span><span class="ot">Midjourney</span></label><label class="opt"><input type="radio" name="q7" value="B"><span class="mk">B</span><span class="ot">Gmail</span></label><label class="opt"><input type="radio" name="q7" value="C"><span class="mk">C</span><span class="ot">Excel</span></label><label class="opt"><input type="radio" name="q7" value="D"><span class="mk">D</span><span class="ot">Zoom</span></label></div><div class="key"><p class="key-line">Answer: <b>A.</b> Midjourney is for polished, on-brand visuals.</p></div></div><div class="q-pts">3 pts</div></div></div><div class="q"><div class="q-top"><div class="qno">08</div><div class="q-body"><p class="q-stem">Which part of a prompt tells the AI <em>who will read</em> the output?</p><div class="opts" data-correct="B"><label class="opt"><input type="radio" name="q8" value="A"><span class="mk">A</span><span class="ot">Tone</span></label><label class="opt"><input type="radio" name="q8" value="B"><span class="mk">B</span><span class="ot">Audience</span></label><label class="opt"><input type="radio" name="q8" value="C"><span class="mk">C</span><span class="ot">Role</span></label><label class="opt"><input type="radio" name="q8" value="D"><span class="mk">D</span><span class="ot">Constraints</span></label></div><div class="key"><p class="key-line">Answer: <b>B.</b> Audience changes the tone, detail, and length.</p></div></div><div class="q-pts">3 pts</div></div></div><div class="q"><div class="q-top"><div class="qno">09</div><div class="q-body"><p class="q-stem">A safe habit when using AI for company work is to:</p><div class="opts" data-correct="C"><label class="opt"><input type="radio" name="q9" value="A"><span class="mk">A</span><span class="ot">Paste confidential data into public tools</span></label><label class="opt"><input type="radio" name="q9" value="B"><span class="mk">B</span><span class="ot">Let it auto-send replies to customers</span></label><label class="opt"><input type="radio" name="q9" value="C"><span class="mk">C</span><span class="ot">Verify facts and keep a human review step</span></label><label class="opt"><input type="radio" name="q9" value="D"><span class="mk">D</span><span class="ot">Assume your chats are always private</span></label></div><div class="key"><p class="key-line">Answer: <b>C.</b> Check every fact and keep a person in the loop before anything ships.</p></div></div><div class="q-pts">3 pts</div></div></div><div class="q"><div class="q-top"><div class="qno">10</div><div class="q-body"><p class="q-stem">The main message of the course is:</p><div class="opts" data-correct="B"><label class="opt"><input type="radio" name="q10" value="A"><span class="mk">A</span><span class="ot">AI replaces all human judgment</span></label><label class="opt"><input type="radio" name="q10" value="B"><span class="mk">B</span><span class="ot">AI drafts, you decide</span></label><label class="opt"><input type="radio" name="q10" value="C"><span class="mk">C</span><span class="ot">Never use AI at work</span></label><label class="opt"><input type="radio" name="q10" value="D"><span class="mk">D</span><span class="ot">Always trust the AI's output</span></label></div><div class="key"><p class="key-line">Answer: <b>B.</b> AI drafts, you decide. The judgment stays with you.</p></div></div><div class="q-pts">3 pts</div></div></div><div style="display:none" id="scoreReport" class="rules"></div><button class="btn" id="scoreBtn" style="margin-top:6px;display:inline-block">Score Section A</button></section>
+<section id="secB"><div class="sec-head"><span class="sec-tag">SECTION_B</span><h2 class="sec-title">Descriptive</h2><span class="sec-pts">2 × 15 pts · 30 total</span></div><div class="q"><div class="q-top"><div class="qno">11</div><div class="q-body"><p class="q-stem">Explain the difference between <em>zero-shot</em>, <em>one-shot</em>, and <em>few-shot</em> prompting. Define each, give a one-line example of when you'd use it, and name which one the course flags as the "business favorite" and why.</p><div class="chips"><span class="chip">define all three</span><span class="chip">0 / 1 / 2 to 4 examples</span><span class="chip">a use-case each</span><span class="chip">few-shot is the favorite</span></div><div class="answer"><textarea data-wc placeholder="Zero-shot is... One-shot is... Few-shot is..."></textarea><div class="ameta"><span class="wc"><b>0</b> words</span><span>Aim: about 120 to 180 words</span></div></div><div class="rubric"><h5>Grading rubric · 15 pts</h5><ul><li><b>Zero-shot (4):</b> no examples, just the ask. Best for quick, common tasks.</li><li><b>One-shot (4):</b> one example to copy. Light format or voice guidance.</li><li><b>Few-shot (4):</b> two to four examples so the model locks onto the pattern.</li><li><b>Business favorite (3):</b> names few-shot and explains it locks a fixed format or brand voice.</li></ul></div></div><div class="q-pts">15 pts</div></div></div><div class="q"><div class="q-top"><div class="qno">12</div><div class="q-body"><p class="q-stem">What makes a <em>good</em> prompt? Describe the qualities and building blocks of a strong prompt, and explain <em>why</em> each one improves the output.</p><div class="chips"><span class="chip">role</span><span class="chip">task</span><span class="chip">context + input</span><span class="chip">audience</span><span class="chip">format</span><span class="chip">tone</span><span class="chip">constraints</span><span class="chip">example</span><span class="chip">ask first</span></div><div class="answer"><textarea data-wc placeholder="A good prompt is built on purpose, not luck. It includes..."></textarea><div class="ameta"><span class="wc"><b>0</b> words</span><span>Aim: about 150 to 220 words</span></div></div><div class="rubric"><h5>Grading rubric · 15 pts</h5><ul><li><b>Parts (8):</b> covers the prompt anatomy: Role, Task, Context &amp; Input, Audience, Format, Tone, Constraints, Example (about 1 pt each).</li><li><b>"Why" reasoning (4):</b> links clarity of intent to better output; notes that a vague task is the top reason answers miss.</li><li><b>Craft details (3):</b> mentions specifying format and length, using delimiters, and inviting clarifying questions ("ask first").</li><li>Full marks need both the parts and the reasoning. A bare list caps at 9.</li></ul></div></div><div class="q-pts">15 pts</div></div></div></section>
+<section id="secC"><div class="sec-head"><span class="sec-tag">SECTION_C</span><h2 class="sec-title">Implementation</h2><span class="sec-pts">2 × 20 pts · 40 total</span></div><div class="q"><div class="q-top"><div class="qno">13</div><div class="q-body"><p class="q-stem">Write one complete, professional prompt you could paste into any chatbot for a <em>real task from your job</em>. Use the 8-part template and apply at least one technique from Section A where it helps. Tick each part as you include it.</p><div class="composer"><div class="chatbox"><div class="bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span>your-chatbot · new prompt</span></div><textarea data-wc dir="auto" placeholder="Act as a [role]...
+Task: [summarize / draft / compare]...
+Context and input: here is the material <text> ... </text>
+Audience: this is for [who], who needs...
+Format: give it as [table / bullets / one-pager]...
+Tone: keep it [professional / friendly / concise]...
+Constraints: under [N] words. Avoid.... Must include...
+Example (optional): match this style...
+Then: ask me any clarifying questions before you begin."></textarea><div class="send"><em>Graded on structure, not on the model's reply.</em><span class="ic">&#8629;</span></div></div><div class="side"><h4>Self-check · 8 parts</h4><label class="ck"><input type="checkbox"><span class="t"><b>Role</b><span>which expert to be</span></span></label><label class="ck"><input type="checkbox"><span class="t"><b>Task</b><span>one clear action verb</span></span></label><label class="ck"><input type="checkbox"><span class="t"><b>Context and input</b><span>material in delimiters</span></span></label><label class="ck"><input type="checkbox"><span class="t"><b>Audience</b><span>who reads it</span></span></label><label class="ck"><input type="checkbox"><span class="t"><b>Format</b><span>shape of the answer</span></span></label><label class="ck"><input type="checkbox"><span class="t"><b>Tone</b><span>voice and style</span></span></label><label class="ck"><input type="checkbox"><span class="t"><b>Constraints</b><span>length and must-haves</span></span></label><label class="ck"><input type="checkbox"><span class="t"><b>Example / Ask first</b><span>show target, invite questions</span></span></label></div></div><div class="rubric"><h5>Grading rubric · 20 pts</h5><ul><li><b>Anatomy (12):</b> all eight parts present and filled with real, task-specific content (not left as brackets). About 1.5 pts each.</li><li><b>Delimiters and safety (3):</b> pasted material is wrapped; no confidential data exposed.</li><li><b>Technique (3):</b> applies a fitting technique (few-shot, chain-of-thought, self-reflection) and it matches the task.</li><li><b>Clarity (2):</b> single clear task, specific deliverable, "ask first" line included.</li></ul></div></div><div class="q-pts">20 pts</div></div></div><div class="q"><div class="q-top"><div class="qno">14</div><div class="q-body"><p class="q-stem">Using <em>NotebookLM</em>, produce two artifacts on a topic of your choice: <b>(a)</b> an Audio Overview / podcast, and <b>(b)</b> a presentation or slide set built from the same sources. Then submit the details below.</p><div class="steps"><ol><li><b>Pick a topic</b> relevant to your work and load 2 to 4 credible <b>sources</b> into a notebook (docs, PDFs, links).</li><li>Generate the <b>Audio Overview</b>, and use a customization prompt to steer focus, depth, or audience.</li><li>Generate a <b>presentation or slides</b> from the same notebook.</li><li><b>Share</b> the notebook (or upload the audio and slides) and paste the link(s) below.</li><li>Write a short <b>reflection</b>: what was strong, and what you would fact-check before using it.</li></ol></div><div class="deliv"><div class="field-lg"><label>Topic <span class="star">*</span></label><input type="text" placeholder="e.g. Our 2026 onboarding process"></div><div class="field-lg"><label>Intended audience</label><input type="text" placeholder="e.g. new hires, non-technical"></div><div class="field-lg full"><label>Sources loaded <span class="star">*</span></label><textarea placeholder="List the 2 to 4 sources you added to the notebook..."></textarea></div><div class="field-lg full"><label>Customization prompt used to steer the audio <span class="star">*</span></label><textarea placeholder="The instruction you gave NotebookLM to focus the podcast..."></textarea></div><div class="field-lg"><label>Notebook / audio link <span class="star">*</span></label><input type="text" dir="ltr" placeholder="Paste shareable link"></div><div class="field-lg"><label>Presentation / slides link <span class="star">*</span></label><input type="text" dir="ltr" placeholder="Paste shareable link"></div><div class="field-lg full"><label>Reflection · quality and what you'd verify <span class="star">*</span></label><textarea data-wc placeholder="What worked, what felt off, and which facts you'd check before sharing this..."></textarea></div></div><div class="rubric"><h5>Grading rubric · 20 pts</h5><ul><li><b>Topic and sources (5):</b> relevant topic; 2 to 4 credible sources actually loaded into the notebook.</li><li><b>Audio Overview (5):</b> working podcast; evidence the customization prompt steered focus or audience.</li><li><b>Presentation (5):</b> coherent slides drawn from the same sources; accessible link.</li><li><b>Reflection (5):</b> honest quality read plus a concrete fact-check plan. Echoes "AI drafts, you decide."</li></ul></div></div><div class="q-pts">20 pts</div></div></div></section>
+<div class="grade" id="grade"><h4>Grading console</h4><div class="grow"><span>Section A (auto)</span><b id="gA">0 / 30</b></div><div class="grow"><span>Q11 · Descriptive &nbsp;/15</span><input type="number" min="0" max="15" id="g11" value="0"></div><div class="grow"><span>Q12 · Descriptive &nbsp;/15</span><input type="number" min="0" max="15" id="g12" value="0"></div><div class="grow"><span>Q13 · Business prompt &nbsp;/20</span><input type="number" min="0" max="20" id="g13" value="0"></div><div class="grow"><span>Q14 · NotebookLM &nbsp;/20</span><input type="number" min="0" max="20" id="g14" value="0"></div><div class="gtotal"><span>Total /100</span><b id="gTotal">0 / 100</b></div></div>
+<div class="foot"><div class="tag">AI drafts. <b>You decide.</b></div><small>END · ASSESSMENT</small></div>
+</div>
+<script>
+(function(){"use strict";
+document.querySelectorAll('textarea[data-wc]').forEach(function(ta){var meta=ta.closest('.answer, .field-lg, .chatbox');var out=meta?(meta.parentElement.querySelector('.wc b')||meta.querySelector('.wc b')):null;ta.addEventListener('input',function(){var w=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;if(out)out.textContent=w;});});
+var themeBtn=document.getElementById('themeBtn');themeBtn.addEventListener('click',function(){var light=document.body.classList.toggle('light');themeBtn.textContent=light?"Dark mode":"Light mode";});
+
+  var keyBtn=document.getElementById('keyBtn');
+  var scoreBtn=document.getElementById('scoreBtn');
+  if(keyBtn){keyBtn.addEventListener('click',function(){
+    var on=document.body.classList.toggle('show-key');
+    keyBtn.setAttribute('aria-pressed',on?'true':'false');
+    keyBtn.textContent=on?"Instructor mode":"Hide answers";
+    if(scoreBtn)scoreBtn.style.display=on?'inline-block':'none';
+    document.querySelectorAll('.opts').forEach(function(g){var c=g.getAttribute('data-correct');g.querySelectorAll('.opt').forEach(function(o){o.classList.toggle('correct',on&&o.querySelector('input').value===c);});});
+  });}
+  if(scoreBtn){scoreBtn.addEventListener('click',function(){
+    var total=0,got=0,ans=0;
+    document.querySelectorAll('.opts').forEach(function(g){total+=3;var c=g.getAttribute('data-correct');var sel=g.querySelector('input:checked');if(sel)ans++;if(sel&&sel.value===c)got+=3;});
+    var rep=document.getElementById('scoreReport');rep.style.display='block';
+    rep.innerHTML='<h4>Section A result</h4><ul><li><b>'+got+' / '+total+'</b> · '+ans+'/10 answered</li></ul>';
+    rep.scrollIntoView({behavior:'smooth',block:'center'});
+  });}
+var clock=document.getElementById('clock');var remain=3600,running=false,iv=null;function fmt(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x;}document.getElementById('timer').addEventListener('click',function(){running=!running;if(running){iv=setInterval(function(){if(remain>0){remain--;clock.textContent=fmt(remain);}else{clearInterval(iv);running=false;clock.textContent='00:00';}},1000);}else{clearInterval(iv);}});
+document.getElementById('printBtn').addEventListener('click',function(){window.print();});
+function val(id){var e=document.getElementById(id);return e?e.value:'';}
+document.getElementById('exportBtn').addEventListener('click',function(){var L=[];L.push("PROMPT ENGINEERING EXAM");L.push('Name: '+val('cn')+'  |  '+val('cd')+'  |  '+val('ct'));L.push(Array(50).join('='));var sc=scoreA();L.push('Section A auto: '+sc.got+'/30 ('+sc.corr+'/10 correct)');var gT=document.getElementById('gTotal');if(gT)L.push('TOTAL (incl. B+C): '+gT.textContent);L.push('\n[A] MCQ');for(var i=1;i<=10;i++){var sel=document.querySelector('input[name="q'+i+'"]:checked');L.push('  Q'+i+': '+(sel?sel.value:'-'));}L.push('\n[B] Descriptive');var tb=document.querySelectorAll('#secB textarea');L.push('Q11:\n'+(tb[0]?tb[0].value:''));L.push('\nQ12:\n'+(tb[1]?tb[1].value:''));L.push('\n[C] Implementation');var c1=document.querySelector('#secC .chatbox textarea');L.push('Q13:\n'+(c1?c1.value:''));L.push('\nQ14:');document.querySelectorAll('#secC .deliv input, #secC .deliv textarea').forEach(function(f){var lab=f.closest('.field-lg').querySelector('label').textContent.replace(/\s*\*\s*$/,'').trim();L.push('  - '+lab+': '+f.value);});var blob=new Blob([L.join('\n')],{type:'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='prompt-exam-'+(val('cn').replace(/\s+/g,'_')||'answers')+'.txt';a.click();});
+document.body.classList.add('show-key');document.querySelectorAll('.opts').forEach(function(g){var c=g.getAttribute('data-correct');g.querySelectorAll('.opt').forEach(function(o){if(o.querySelector('input').value===c)o.classList.add('correct');});});var KEY=atob("QixCLEMsQixCLEIsQSxCLEMsQg==").split(",");
+function scoreA(){var got=0,corr=0,ans=0;for(var i=1;i<=10;i++){var sel=document.querySelector('input[name="q'+i+'"]:checked');if(sel)ans++;if(sel&&sel.value===KEY[i-1]){got+=3;corr++;}}return{got:got,corr:corr,ans:ans};}
+function gv(id){var e=document.getElementById(id);if(!e)return 0;var mx=parseFloat(e.max)||0;var v=parseFloat(e.value)||0;return Math.max(0,Math.min(mx,v));}
+function updateTotal(){var gA=document.getElementById('gA');if(!gA)return;var a=parseInt(gA.textContent,10)||0;var el=document.getElementById('gTotal');if(el)el.textContent=(a+gv('g11')+gv('g12')+gv('g13')+gv('g14'))+' / 100';}
+['g11','g12','g13','g14'].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('input',updateTotal);});
+document.querySelectorAll('input[type=radio]').forEach(function(r){r.addEventListener('change',function(){var gA=document.getElementById('gA');if(gA){gA.textContent=scoreA().got+' / 30';updateTotal();}});});
+var finishBtn=document.getElementById('finishBtn');if(finishBtn){finishBtn.addEventListener('click',function(){var s=scoreA();var res=document.getElementById('result');if(res){res.style.display='block';document.getElementById('rA').textContent=s.got+' / 30';document.getElementById('rC').textContent=s.corr+' of 10 correct';res.scrollIntoView({behavior:'smooth',block:'center'});}var gA=document.getElementById('gA');if(gA){gA.textContent=s.got+' / 30';updateTotal();}});}
+
+})();
+</script>
+</body>
+</html>
